@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PROJECT_MANAGER
+  ANNOTATOR
+  REVIEWER
+}
+
+enum DataType {
+  IMAGE
+  TEXT
+}
+
+enum TaskType {
+  OBJECT_DETECTION
+  IMAGE_CLASSIFICATION
+  NER
+  TEXT_CLASSIFICATION
+  SENTIMENT
+}
+
+enum ItemStatus {
+  UNLABELED
+  IN_PROGRESS
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum AnnotationKind {
+  BBOX
+  CLASSIFICATION
+  SPAN
+}
+
+enum ReviewDecision {
+  APPROVED
+  REJECTED
+}
+
+enum ExportFormat {
+  JSON
+  JSONL
+  CSV
+}
+
+enum ExportStatus {
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  memberships        OrganizationMember[]
+  refreshTokens      RefreshToken[]
+  projectsCreated    Project[]            @relation("ProjectCreator")
+  datasetsOwned      Dataset[]            @relation("DatasetOwner")
+  annotationsCreated Annotation[]         @relation("AnnotationCreator")
+  annotationsUpdated Annotation[]         @relation("AnnotationUpdater")
+  tasksAssigned      AnnotationTask[]     @relation("TaskAssignee")
+  tasksLocked        AnnotationTask[]     @relation("TaskLocker")
+  tasksCreated       AnnotationTask[]     @relation("TaskCreator")
+  assignments        TaskAssignment[]     @relation("AssignmentUser")
+  assignmentsMade    TaskAssignment[]     @relation("AssignmentBy")
+  reviews            Review[]
+  activity           ActivityLog[]
+  invitationsSent    Invitation[]
+  versionsCreated    DatasetVersion[]
+  exports            Export[]
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  familyId   String    @db.Uuid
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?   @db.Uuid
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Organization {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  members     OrganizationMember[]
+  invitations Invitation[]
+  projects    Project[]
+  datasets    Dataset[]
+  items       DatasetItem[]
+  annotations Annotation[]
+  tasks       AnnotationTask[]
+  activity    ActivityLog[]
+  exports     Export[]
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  role           Role
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  email          String
+  role           Role
+  tokenHash      String       @unique
+  invitedById    String       @db.Uuid
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy      User         @relation(fields: [invitedById], references: [id])
+
+  @@index([organizationId, email])
+}
+
+model Project {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  description    String       @default("")
+  createdById    String       @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      User         @relation("ProjectCreator", fields: [createdById], references: [id])
+  datasets       Dataset[]
+
+  @@index([organizationId, deletedAt])
+}
+
+model Dataset {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  projectId      String       @db.Uuid
+  ownerId        String       @db.Uuid
+  name           String
+  description    String       @default("")
+  dataType       DataType
+  taskType       TaskType
+  currentVersion Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project      @relation(fields: [projectId], references: [id])
+  owner          User         @relation("DatasetOwner", fields: [ownerId], references: [id])
+
+  classes  AnnotationClass[]
+  items    DatasetItem[]
+  versions DatasetVersion[]
+  tasks    AnnotationTask[]
+  exports  Export[]
+
+  @@index([organizationId, deletedAt])
+  @@index([projectId])
+}
+
+model AnnotationClass {
+  id          String       @id @default(uuid()) @db.Uuid
+  datasetId   String       @db.Uuid
+  name        String
+  color       String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+  dataset     Dataset      @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  annotations Annotation[]
+
+  @@unique([datasetId, name])
+}
+
+model DatasetItem {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  datasetId      String       @db.Uuid
+  fileName       String
+  storageKey     String?
+  mimeType       String
+  sizeBytes      Int
+  width          Int?
+  height         Int?
+  textContent    String?
+  status         ItemStatus   @default(UNLABELED)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  dataset        Dataset      @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  annotations Annotation[]
+  task        AnnotationTask?
+
+  @@index([datasetId, deletedAt, status])
+  @@index([organizationId])
+}
+
+model DatasetVersion {
+  id              String   @id @default(uuid()) @db.Uuid
+  datasetId       String   @db.Uuid
+  version         Int
+  note            String   @default("")
+  snapshot        Json
+  itemCount       Int
+  annotationCount Int
+  createdById     String   @db.Uuid
+  createdAt       DateTime @default(now())
+  dataset         Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  createdBy       User     @relation(fields: [createdById], references: [id])
+
+  @@unique([datasetId, version])
+}
+
+model Annotation {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  itemId         String          @db.Uuid
+  taskId         String?         @db.Uuid
+  classId        String          @db.Uuid
+  kind           AnnotationKind
+  data           Json
+  createdById    String          @db.Uuid
+  updatedById    String          @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  item           DatasetItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  task           AnnotationTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  class          AnnotationClass @relation(fields: [classId], references: [id])
+  createdBy      User            @relation("AnnotationCreator", fields: [createdById], references: [id])
+  updatedBy      User            @relation("AnnotationUpdater", fields: [updatedById], references: [id])
+
+  @@index([itemId, deletedAt])
+  @@index([organizationId, createdAt])
+  @@index([classId])
+}
+
+model AnnotationTask {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  datasetId      String       @db.Uuid
+  itemId         String       @unique @db.Uuid
+  status         TaskStatus   @default(PENDING)
+  priority       Priority     @default(MEDIUM)
+  dueDate        DateTime?
+  assigneeId     String?      @db.Uuid
+  lockedById     String?      @db.Uuid
+  lockedAt       DateTime?
+  submittedAt    DateTime?
+  createdById    String       @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  dataset        Dataset      @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  item           DatasetItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  assignee       User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  lockedBy       User?        @relation("TaskLocker", fields: [lockedById], references: [id])
+  createdBy      User         @relation("TaskCreator", fields: [createdById], references: [id])
+
+  assignments TaskAssignment[]
+  reviews     Review[]
+  annotations Annotation[]
+
+  @@index([organizationId, status])
+  @@index([assigneeId, status])
+  @@index([datasetId, status])
+}
+
+model TaskAssignment {
+  id           String         @id @default(uuid()) @db.Uuid
+  taskId       String         @db.Uuid
+  userId       String         @db.Uuid
+  assignedById String         @db.Uuid
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  endedAt      DateTime?
+  task         AnnotationTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user         User           @relation("AssignmentUser", fields: [userId], references: [id])
+  assignedBy   User           @relation("AssignmentBy", fields: [assignedById], references: [id])
+
+  @@index([taskId, active])
+  @@index([userId])
+}
+
+model Review {
+  id            String         @id @default(uuid()) @db.Uuid
+  taskId        String         @db.Uuid
+  reviewerId    String         @db.Uuid
+  decision      ReviewDecision
+  comment       String         @default("")
+  reviewSeconds Int?
+  createdAt     DateTime       @default(now())
+  task          AnnotationTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reviewer      User           @relation(fields: [reviewerId], references: [id])
+
+  @@index([taskId])
+  @@index([reviewerId, createdAt])
+}
+
+model ActivityLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  actorId        String?      @db.Uuid
+  action         String
+  entityType     String
+  entityId       String?
+  meta           Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation(fields: [actorId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, action, createdAt])
+}
+
+model Export {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid
+  datasetId       String       @db.Uuid
+  format          ExportFormat
+  options         Json
+  status          ExportStatus
+  storageKey      String?
+  itemCount       Int          @default(0)
+  annotationCount Int          @default(0)
+  sizeBytes       Int          @default(0)
+  createdById     String       @db.Uuid
+  createdAt       DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  dataset         Dataset      @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  createdBy       User         @relation(fields: [createdById], references: [id])
+
+  @@index([datasetId, createdAt])
+}
