@@ -17,7 +17,7 @@ export const PERMISSIONS = {
   'task:viewAll': ['ADMIN', 'PROJECT_MANAGER', 'REVIEWER'],
   'task:annotate': ['ADMIN', 'PROJECT_MANAGER', 'ANNOTATOR'],
   'review:decide': ['ADMIN', 'PROJECT_MANAGER', 'REVIEWER'],
-  'analytics:read': ['ADMIN', 'PROJECT_MANAGER', 'REVIEWER'],
+  'analytics:read': ['ADMIN', 'PROJECT_MANAGER', 'ANNOTATOR', 'REVIEWER'],
   'activity:read': ['ADMIN', 'PROJECT_MANAGER'],
 } as const satisfies Record<string, readonly Role[]>;
 
