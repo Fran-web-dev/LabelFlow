@@ -1,6 +1,6 @@
 # LabelFlow
 
-LabelFlow is an AI dataset management and annotation platform for preparing image and text data for machine learning. It brings dataset organization, annotation, review, and quality tracking into one workflow, then exports approved, versioned datasets in JSON, JSONL, CSV, YOLO, or PyTorch COCO formats. The included TorchVision example shows how to fine-tune an object-detection model with the exported data.
+Turn raw data into training-ready datasets. LabelFlow gives teams one place to organize image and text data, annotate with bounding boxes, categories, and text spans, review labels, and track dataset quality. Keep approved work versioned and export it as JSON, JSONL, or CSV—or, for object-detection projects, as YOLO and PyTorch COCO packages. Follow a clear path from upload to reviewed, reusable data, so your team can spend less time preparing datasets and more time building machine-learning models.
 
 **Raw Data → Dataset → Annotation → Review → Validation → Export**
 
