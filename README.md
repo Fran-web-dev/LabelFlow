@@ -104,11 +104,4 @@ Every API request is authenticated and scoped to a selected organization. The AP
 | `pnpm test:e2e` | Run Playwright end-to-end tests |
 | `pnpm db:reset` | Recreate and reseed the development database |
 
-## Production notes
-
-- Set strong `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values.
-- Set `NODE_ENV=production`, `APP_URL`, and `CORS_ORIGINS` for your deployment.
-- Configure `STORAGE_DRIVER=s3` and the `S3_*` variables for durable object storage.
-- Apply production migrations with `pnpm db:deploy`.
-- Serve `apps/web/dist` from your web host and route `/api` requests to the API service.
 
