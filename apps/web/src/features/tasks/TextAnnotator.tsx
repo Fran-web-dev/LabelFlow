@@ -59,7 +59,7 @@ export const TextAnnotator = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto rounded-xl2 bg-black/20 p-6 shadow-glow ring-1 ring-brand/40">
+    <div className="h-full overflow-y-auto rounded-xl border border-line bg-base p-6">
       <div ref={ref} onMouseUp={onMouseUp} data-testid="text-stage" className={cn('whitespace-pre-wrap text-[17px] leading-[2.1]', !readOnly && 'cursor-text')}>
         {segments.map((s) => {
           const top = s.spanIds.length ? annotations.find((a) => a.id === s.spanIds[s.spanIds.length - 1]) : undefined;

@@ -4,12 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@11.1.1",
-  "engines": { "node": ">=20.19" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @labelflow/api --filter @labelflow/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
+    "web:scan": "modern-web-guidance legacy-scan apps/web/src --json",
     "test": "pnpm -r test",
     "test:e2e": "pnpm --filter @labelflow/web test:e2e",
     "db:up": "docker compose up -d postgres",
@@ -17,5 +20,8 @@
     "db:deploy": "pnpm --filter @labelflow/api db:deploy",
     "db:seed": "pnpm --filter @labelflow/api db:seed",
     "db:reset": "pnpm --filter @labelflow/api db:reset"
+  },
+  "devDependencies": {
+    "modern-web-guidance": "^1.0.3"
   }
 }

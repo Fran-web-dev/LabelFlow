@@ -185,7 +185,7 @@ export interface ExportDto {
   itemCount: number;
   annotationCount: number;
   sizeBytes: number;
-  options: { approvedOnly: boolean; classIds?: string[]; version?: number };
+  options: { approvedOnly: boolean; classIds?: string[]; version?: number; trainingPackage?: boolean; trainingFormat?: 'LABELFLOW' | 'YOLO' | 'PYTORCH' };
   createdBy: string;
   createdAt: string;
 }

@@ -95,6 +95,7 @@ export const updateDatasetSchema = z.object({
   projectId: z.string().uuid().optional(),
 });
 export const createClassSchema = classSchema;
+export const createClassesSchema = z.object({ classes: z.array(classSchema).min(1).max(100) });
 export const updateClassSchema = classSchema.partial();
 
 export const createTasksSchema = z.object({
@@ -114,6 +115,8 @@ export const approveSchema = z.object({ comment: z.string().trim().max(2000).opt
 
 export const exportSchema = z.object({
   format: z.enum(EXPORT_FORMATS),
+  trainingPackage: z.boolean().default(false),
+  trainingFormat: z.enum(['LABELFLOW', 'YOLO', 'PYTORCH']).optional(),
   approvedOnly: z.boolean().default(false),
   classIds: z.array(z.string().uuid()).optional(),
   version: z.number().int().positive().optional(),

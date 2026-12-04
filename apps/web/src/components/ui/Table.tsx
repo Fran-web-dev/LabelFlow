@@ -58,7 +58,7 @@ export const Tabs = <T extends string>({ tabs, value, onChange }: { tabs: { id: 
       >
         {t.label}
         {t.count !== undefined && <span className="ml-1.5 rounded bg-white/5 px-1.5 text-[11px] text-faint">{t.count}</span>}
-        {value === t.id && <span className="glow-line absolute inset-x-2 -bottom-px h-px" />}
+        {value === t.id && <span className="tab-indicator absolute inset-x-2 -bottom-px h-px" />}
       </button>
     ))}
   </div>

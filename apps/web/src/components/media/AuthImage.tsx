@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ImageOff } from 'lucide-react';
-import { useEffect, useMemo, type ImgHTMLAttributes } from 'react';
+import { useEffect, useState, type ImgHTMLAttributes } from 'react';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/stores/auth';
@@ -15,11 +15,18 @@ export const useItemBlobUrl = (itemId: string | null | undefined) => {
     staleTime: 5 * 60_000,
     gcTime: 10 * 60_000,
   });
-  const url = useMemo(() => (q.data ? URL.createObjectURL(q.data) : null), [q.data]);
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
-  return { url, isLoading: q.isLoading, isError: q.isError };
+  const [urlState, setUrlState] = useState<{ blob: Blob; url: string } | null>(null);
+  useEffect(() => {
+    if (!q.data) {
+      setUrlState(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(q.data);
+    setUrlState({ blob: q.data, url: objectUrl });
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [q.data]);
+  const url = urlState && q.data && urlState.blob === q.data ? urlState.url : null;
+  return { url, isLoading: q.isLoading, isError: q.isError, retry: q.refetch };
 };
 
 export const AuthImage = ({ itemId, className, alt, ...rest }: { itemId: string } & Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'>) => {

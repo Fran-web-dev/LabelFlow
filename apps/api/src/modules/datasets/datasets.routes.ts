@@ -3,6 +3,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import {
   createClassSchema,
+  createClassesSchema,
   createDatasetSchema,
   createVersionSchema,
   DATA_TYPES,
@@ -85,6 +86,13 @@ datasetsRouter.post(
   requirePermission('dataset:update'),
   handler(async (req, res) => {
     res.status(201).json(await datasets.createClass(ctx(req), param(req, 'id'), parse(createClassSchema, req.body)));
+  }),
+);
+datasetsRouter.post(
+  '/:id/classes/bulk',
+  requirePermission('dataset:update'),
+  handler(async (req, res) => {
+    res.status(201).json(await datasets.createClasses(ctx(req), param(req, 'id'), parse(createClassesSchema, req.body)));
   }),
 );
 datasetsRouter.get('/:id/versions', handler((req) => versions.listVersions(ctx(req), param(req, 'id'))));

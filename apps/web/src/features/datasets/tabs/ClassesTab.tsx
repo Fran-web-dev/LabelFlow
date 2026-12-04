@@ -1,4 +1,4 @@
-import type { AnnotationClassDto, DatasetDto } from '@labelflow/shared';
+import { COCO_OBJECT_LABELS, LABEL_COLORS, type AnnotationClassDto, type DatasetDto } from '@labelflow/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -49,8 +49,24 @@ export const ClassesTab = ({ dataset }: { dataset: DatasetDto }) => {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
+  const addCoco = useMutation({
+    mutationFn: () => api.post<{ added: number; restored: number; alreadyPresent: number }>(`/datasets/${dataset.id}/classes/bulk`, {
+      classes: COCO_OBJECT_LABELS.map((label, index) => ({ name: label, color: LABEL_COLORS[index % LABEL_COLORS.length] })),
+    }),
+    onSuccess: (result) => {
+      void qc.invalidateQueries();
+      toast.success(`${result.added + result.restored} COCO labels added${result.alreadyPresent ? ` · ${result.alreadyPresent} already existed` : ''}`);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
   return (
     <Panel>
+      {editable && dataset.taskType === 'OBJECT_DETECTION' && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">Add a standard set of 80 object labels, then customize it for this dataset.</p>
+          <Button variant="secondary" loading={addCoco.isPending} onClick={() => addCoco.mutate()}>Add COCO-80 categories</Button>
+        </div>
+      )}
       <Table head={['Color', 'Name', 'Annotations', '']}>
         {dataset.classes.map((c) => (
           <Row key={c.id} cls={c} editable={editable} />

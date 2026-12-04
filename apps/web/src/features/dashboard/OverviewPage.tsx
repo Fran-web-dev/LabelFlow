@@ -1,5 +1,5 @@
 import { TASK_STATUSES } from '@labelflow/shared';
-import { CheckCircle2, Clock3, Database, FolderKanban, Image as ImageIcon, Layers, ListChecks, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Database, FolderKanban, Image as ImageIcon, Layers } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AreaChart } from '@/components/charts/AreaChart';
@@ -37,7 +37,7 @@ const Showcase = () => {
           <button
             key={item.id}
             onClick={() => setSelected(i)}
-            className={cn('overflow-hidden rounded-lg border-2 transition', selected === i ? 'border-brand shadow-glow-sm' : 'border-transparent opacity-80 hover:opacity-100')}
+            className={cn('overflow-hidden rounded-lg border transition', selected === i ? 'border-brand' : 'border-line opacity-85 hover:opacity-100')}
             aria-label={`Show ${item.fileName}`}
           >
             <AnnotatedImage itemId={item.id} annotations={item.annotations ?? []} showLabels={false} />
@@ -45,7 +45,7 @@ const Showcase = () => {
         ))}
       </div>
       {featured && (
-        <Link to={featured.taskId ? `/tasks/${featured.taskId}` : `/datasets/${dataset.id}`} className="block overflow-hidden rounded-xl2 p-1.5 shadow-glow ring-1 ring-brand/40">
+        <Link to={featured.taskId ? `/tasks/${featured.taskId}` : `/datasets/${dataset.id}`} className="block overflow-hidden rounded-xl border border-line bg-base p-1.5">
           <AnnotatedImage itemId={featured.id} annotations={featured.annotations ?? []} className="rounded-lg" />
           <div className="flex items-center justify-between px-1.5 pb-0.5 pt-2 text-xs text-muted">
             <span className="truncate">{featured.fileName}</span>
@@ -91,17 +91,15 @@ export const OverviewPage = () => {
       <p className="text-sm text-muted">
         Welcome back, <span className="text-ink">{user?.name.split(' ')[0]}</span>. Here is what is happening across your datasets.
       </p>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Datasets" value={fmtNumber(t.datasets)} hint={`${t.projects} projects`} icon={<Database className="h-5 w-5" />} />
         <StatCard label="Data items" value={fmtNumber(t.items)} hint={`${fmtNumber(t.annotations)} annotations`} icon={<Layers className="h-5 w-5" />} tone="secondary" />
-        <StatCard label="Annotated items" value={fmtNumber(t.annotatedItems)} hint={`${fmtPercent(o.completionPercent)} approved`} icon={<CheckCircle2 className="h-5 w-5" />} tone="success" />
-        <StatCard label="Pending annotations" value={fmtNumber(t.pendingItems)} hint={`${t.openTasks} open tasks`} icon={<Clock3 className="h-5 w-5" />} tone="warning" />
-        <StatCard label="Completed tasks" value={fmtNumber(t.completedTasks)} hint="approved by review" icon={<ListChecks className="h-5 w-5" />} />
-        <StatCard label="Rejected annotations" value={fmtNumber(t.rejectedTasks)} hint="awaiting correction" icon={<XCircle className="h-5 w-5" />} tone="danger" />
+        <StatCard label="Submitted or approved" value={fmtNumber(t.annotatedItems)} hint={`${fmtPercent(o.completionPercent)} approved`} icon={<CheckCircle2 className="h-5 w-5" />} tone="success" />
+        <StatCard label="Needs attention" value={fmtNumber(t.openTasks + t.rejectedTasks)} hint={`${t.openTasks} open · ${t.rejectedTasks} rejected`} icon={<Clock3 className="h-5 w-5" />} tone="warning" />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <Panel title="Data Annotation" subtitle="Latest annotated images">
+        <Panel title="Data Annotation" subtitle="Latest real image samples">
           <Showcase />
         </Panel>
         <Panel title="Annotation Activity" subtitle="Annotations created per day, last 30 days">
@@ -113,7 +111,7 @@ export const OverviewPage = () => {
         <Panel title="Recent Annotations">
           <Gallery />
         </Panel>
-        <Panel title="AI Analytics" subtitle="Object classes by count">
+        <Panel title="Label distribution" subtitle="Annotation counts by class across datasets">
           {o.classDistribution.length ? (
             <BarChart bars={o.classDistribution.slice(0, 10).map((c) => ({ label: c.name, value: c.count, hint: `annotations · ${c.dataset}` }))} height={230} />
           ) : (

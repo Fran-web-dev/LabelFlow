@@ -29,7 +29,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; permission?: Permissio
 
 export const Logo = ({ className }: { className?: string }) => (
   <div className={cn('flex items-center gap-2.5', className)}>
-    <img src="/logo.svg" alt="" className="h-7 w-7 drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
+    <img src="/logo.svg" alt="" className="h-7 w-7" />
     <span className="text-[19px] font-semibold tracking-tight">LabelFlow</span>
   </div>
 );
@@ -49,7 +49,7 @@ export const Sidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
             className={({ isActive }) =>
               cn(
                 'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition',
-                isActive ? 'bg-white/[0.07] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
+                isActive ? 'bg-surface text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
               )
             }
           >
@@ -62,10 +62,10 @@ export const Sidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
           </NavLink>
         ))}
       </nav>
-      <div className="glow-line mx-auto mt-8 h-[2px] w-24 rounded-full" aria-hidden />
-      <div className="mt-auto rounded-xl border border-line bg-surface/40 p-3 text-xs text-faint">
+      <div className="mx-2 mt-6 border-t border-line" aria-hidden />
+      <div className="mt-auto px-2 pt-4 text-xs text-faint">
         <p className="font-medium text-muted">Raw data → Export</p>
-        <p className="mt-1 leading-relaxed">Upload, annotate, review and export training-ready datasets.</p>
+        <p className="mt-1 leading-relaxed">Upload, annotate, review and export datasets.</p>
       </div>
     </aside>
   );

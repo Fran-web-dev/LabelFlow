@@ -63,12 +63,29 @@ const decodeUtf8 = (buf: Buffer): string => {
   }
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
 const textFromRecord = (value: unknown, where: string): string => {
   if (typeof value === 'string') return value;
-  if (value && typeof value === 'object' && 'text' in value && typeof (value as { text: unknown }).text === 'string') {
-    return (value as { text: string }).text;
+  if (isRecord(value)) {
+    if (typeof value.text === 'string') return value.text;
+
+    const turns = value.messages ?? value.conversation ?? value.turns;
+    if (turns !== undefined) {
+      if (!Array.isArray(turns)) throw new FileRejected(`${where}: conversation messages must be an array`);
+      const lines = turns.map((turn, i) => {
+        if (typeof turn === 'string') return turn.trim();
+        if (!isRecord(turn)) throw new FileRejected(`${where}, message ${i + 1}: expected text or a message object`);
+        const content = turn.content ?? turn.text ?? turn.value ?? turn.message;
+        if (typeof content !== 'string') throw new FileRejected(`${where}, message ${i + 1}: expected a string in "content"`);
+        const speaker = [turn.role, turn.speaker, turn.from, turn.name].find((part): part is string => typeof part === 'string' && part.trim().length > 0);
+        return speaker ? `${speaker.trim()}: ${content}` : content;
+      });
+      return lines.filter((line) => line.trim().length > 0).join('\n');
+    }
   }
-  throw new FileRejected(`${where}: expected a string or an object with a "text" field`);
+  throw new FileRejected(`${where}: expected text, or a conversation with a "messages" array`);
 };
 
 export interface TextRecord {
@@ -76,7 +93,7 @@ export interface TextRecord {
   text: string;
 }
 
-/** Splits a text upload into dataset records: TXT = one record, CSV/JSON/JSONL = one record per row. */
+/** Splits text uploads into examples. Structured conversations stay together as one example. */
 export const parseTextFile = (fileName: string, buf: Buffer): { mimeType: string; records: TextRecord[] } => {
   const ext = path.extname(fileName).toLowerCase();
   if (!(TEXT_EXTENSIONS as readonly string[]).includes(ext)) throw new FileRejected(`Unsupported text extension ${ext || '(none)'}`);

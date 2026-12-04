@@ -1,0 +1,59 @@
+{
+  "info": {
+    "description": "Converted YOLO train split for PyTorch"
+  },
+  "images": [
+    {
+      "id": 1,
+      "file_name": "5e2ba365-2521-4ba2-9865-d803fc45fe1b.jpg",
+      "width": 450,
+      "height": 600
+    },
+    {
+      "id": 2,
+      "file_name": "d3026b9d-d144-425c-96e2-ad98b2f34503.jpg",
+      "width": 553,
+      "height": 553
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        7.195274999999995,
+        220.89929999999998,
+        442.80494999999996,
+        152.511
+      ],
+      "area": 67532.62572945,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 2,
+      "category_id": 2,
+      "bbox": [
+        10.164139999999973,
+        136.5973595,
+        537.794712,
+        293.19230500000003
+      ],
+      "area": 157677.27122809118,
+      "iscrowd": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "car",
+      "supercategory": "object"
+    },
+    {
+      "id": 2,
+      "name": "airplane",
+      "supercategory": "object"
+    }
+  ]
+}

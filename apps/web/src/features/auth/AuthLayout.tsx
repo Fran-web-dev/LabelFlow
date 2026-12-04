@@ -17,7 +17,6 @@ export const AuthLayout = ({ title, subtitle, children }: { title: string; subti
           ))}
         </ol>
       </div>
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-brand/10 blur-3xl" />
       <p className="text-xs text-faint">© LabelFlow</p>
     </div>
     <div className="flex items-center justify-center p-6">

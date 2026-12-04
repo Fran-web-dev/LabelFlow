@@ -1,4 +1,4 @@
-import { DATA_TYPES, TASK_TYPE_LABELS, TASK_TYPES_BY_DATA_TYPE, type DataType, type DatasetDto, type TaskType } from '@labelflow/shared';
+import { COCO_OBJECT_LABELS, DATA_TYPES, LABEL_COLORS, TASK_TYPE_LABELS, TASK_TYPES_BY_DATA_TYPE, type DataType, type DatasetDto, type TaskType } from '@labelflow/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -7,7 +7,7 @@ import { Button, Field, InlineError, Input, Modal, Select, Textarea, toast } fro
 import { api } from '@/lib/api';
 import { useProjects } from '@/lib/queries';
 
-const COLORS = ['#22D3EE', '#A855F7', '#22C55E', '#F59E0B', '#EF4444', '#38BDF8', '#F472B6', '#FACC15'];
+const COLORS = LABEL_COLORS;
 const PRESETS: Record<TaskType, string[]> = {
   OBJECT_DETECTION: ['car', 'pedestrian', 'traffic sign'],
   IMAGE_CLASSIFICATION: ['cat', 'dog'],
@@ -105,6 +105,13 @@ export const CreateDatasetModal = ({ open, onClose, defaultProjectId }: { open: 
         </div>
         <div className="sm:col-span-2">
           <span className="label">Classes</span>
+          {taskType === 'OBJECT_DETECTION' && (
+            <Button
+              className="mb-2 mt-2"
+              variant="secondary"
+              onClick={() => setClasses(COCO_OBJECT_LABELS.map((label, i) => ({ name: label, color: COLORS[i % COLORS.length] as string })))}
+            >Use all 80 COCO categories</Button>
+          )}
           <div className="flex flex-wrap gap-2">
             {classes.map((c, i) => (
               <span key={c.name} className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-xs">

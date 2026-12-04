@@ -1,6 +1,6 @@
 import { boxFromPoints, normalizeBox, type AnnotationClassDto, type BBox } from '@labelflow/shared';
-import { Maximize2, MousePointer2, SquareDashed, ZoomIn, ZoomOut } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { ImageOff, Maximize2, MousePointer2, SquareDashed, ZoomIn, ZoomOut } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useItemBlobUrl } from '@/components/media/AuthImage';
 import { Spinner } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -28,6 +28,12 @@ const resize = (b: BBox, h: Handle, x: number, y: number): BBox => {
   return boxFromPoints(x1, y1, x2, y2);
 };
 
+const ToolBtn = ({ active, onClick, label, children }: { active?: boolean; onClick: () => void; label: string; children: ReactNode }) => (
+  <button onClick={onClick} title={label} aria-label={label} className={cn('rounded-md p-2 transition', active ? 'bg-brand/15 text-brand' : 'text-muted hover:bg-white/5 hover:text-ink')}>
+    {children}
+  </button>
+);
+
 export const ImageAnnotator = ({
   itemId,
   width,
@@ -51,10 +57,12 @@ export const ImageAnnotator = ({
   onSelect: (id: string | null) => void;
   readOnly: boolean;
 }) => {
-  const { url, isLoading } = useItemBlobUrl(itemId);
+  const { url, isLoading, isError, retry } = useItemBlobUrl(itemId);
   const stage = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [imageFailed, setImageFailed] = useState(false);
   const [tool, setTool] = useState<'draw' | 'select'>(readOnly ? 'select' : 'draw');
+  useEffect(() => setImageFailed(false), [url]);
   useEffect(() => setTool(readOnly ? 'select' : 'draw'), [readOnly]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [preview, setPreview] = useState<BBox | null>(null);
@@ -136,12 +144,6 @@ export const ImageAnnotator = ({
     return () => window.removeEventListener('keydown', key);
   }, [annotations, onChange, onSelect, readOnly, selectedId]);
 
-  const ToolBtn = ({ active, onClick, label, children }: { active?: boolean; onClick: () => void; label: string; children: React.ReactNode }) => (
-    <button onClick={onClick} title={label} aria-label={label} className={cn('rounded-md p-2 transition', active ? 'bg-brand/15 text-brand' : 'text-muted hover:bg-white/5 hover:text-ink')}>
-      {children}
-    </button>
-  );
-
   return (
     <div className="flex h-full flex-col">
       <div className="mb-3 flex items-center gap-1">
@@ -170,7 +172,7 @@ export const ImageAnnotator = ({
           {width}×{height}px {!readOnly && !activeClassId && '· select a class to draw'}
         </span>
       </div>
-      <div className="relative min-h-0 flex-1 overflow-auto rounded-xl2 bg-black/30 p-3 shadow-glow ring-1 ring-brand/40">
+      <div className="relative min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-base p-3">
         <div
           ref={stage}
           data-testid="annotation-stage"
@@ -181,10 +183,16 @@ export const ImageAnnotator = ({
           onPointerUp={onUp}
           onPointerCancel={onUp}
         >
-          {isLoading || !url ? (
+          {isError || imageFailed ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted" role="alert">
+              <ImageOff className="h-6 w-6 text-faint" />
+              <span>Image could not be loaded.</span>
+              <button className="text-brand hover:underline" onClick={() => void retry()}>Try again</button>
+            </div>
+          ) : isLoading || !url ? (
             <div className="flex h-full items-center justify-center"><Spinner /></div>
           ) : (
-            <img src={url} alt="" className="pointer-events-none absolute inset-0 h-full w-full rounded-md" draggable={false} />
+            <img src={url} alt="" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 h-full w-full rounded-md" draggable={false} />
           )}
           {boxes.map((a) => {
             const b = a.bbox as BBox;

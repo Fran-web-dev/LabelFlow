@@ -16,6 +16,8 @@ import { AnnotatorTable } from './AnnotatorTable';
 const ITEM_COLORS = { UNLABELED: '#334155', IN_PROGRESS: '#38BDF8', SUBMITTED: '#8B5CF6', APPROVED: '#22C55E', REJECTED: '#EF4444' } as const;
 
 const ActivityLog = () => {
+
+  
   const [page, setPage] = useState(1);
   const [action, setAction] = useState('');
   const log = useActivity({ page, pageSize: 15, action });
@@ -81,7 +83,7 @@ export const AnalyticsPage = () => {
           </div>
         }
       />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <StatCard label="Completion" value={fmtPercent(o.completionPercent)} hint={`${fmtNumber(o.itemStatus.APPROVED)} of ${fmtNumber(o.totals.items)} items approved`} />
         <StatCard label="Approval rate" value={fmtPercent(q.approvalRate)} hint={`${q.reviewedCount} review decisions`} tone="success" />
         <StatCard label="Rejection rate" value={fmtPercent(q.rejectionRate)} tone="danger" />
@@ -113,7 +115,7 @@ export const AnalyticsPage = () => {
         <Panel title="Annotation status distribution">
           <DonutChart slices={ITEM_STATUSES.map((s) => ({ label: titleCase(s), value: o.itemStatus[s], color: ITEM_COLORS[s] }))} center={fmtNumber(o.totals.items)} sub="items" />
         </Panel>
-        <Panel title="Object classes by count">
+        <Panel title="Annotation classes by count" subtitle="Counts across image and text datasets">
           {o.classDistribution.length ? <BarChart bars={o.classDistribution.slice(0, 10).map((c) => ({ label: c.name, value: c.count, color: c.color, hint: c.dataset }))} /> : <EmptyState title="No annotations yet" />}
         </Panel>
       </div>

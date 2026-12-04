@@ -1,0 +1,59 @@
+{
+  "info": {
+    "description": "Converted YOLO val split for PyTorch"
+  },
+  "images": [
+    {
+      "id": 3,
+      "file_name": "4c2e0f44-8ca6-4e81-af88-133fa48d3f1e.jpg",
+      "width": 547,
+      "height": 365
+    },
+    {
+      "id": 4,
+      "file_name": "5241e825-4a29-4530-bcb4-42943e8e6687.jpg",
+      "width": 738,
+      "height": 414
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 3,
+      "category_id": 1,
+      "bbox": [
+        23.959420499999997,
+        93.127195,
+        501.793185,
+        249.99653
+      ],
+      "area": 125446.55502764805,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 4,
+      "category_id": 2,
+      "bbox": [
+        72.67528799999997,
+        119.65635000000002,
+        568.608336,
+        204.24276
+      ],
+      "area": 116134.13590364736,
+      "iscrowd": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "car",
+      "supercategory": "object"
+    },
+    {
+      "id": 2,
+      "name": "airplane",
+      "supercategory": "object"
+    }
+  ]
+}

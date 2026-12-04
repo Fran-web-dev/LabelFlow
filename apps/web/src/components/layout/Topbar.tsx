@@ -92,7 +92,7 @@ const Notifications = () => {
       <button onClick={toggle} className="relative rounded-full p-2 text-muted hover:bg-white/5 hover:text-ink" aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}>
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white shadow-[0_0_8px_rgba(239,68,68,0.7)]">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -156,7 +156,7 @@ const UserMenu = () => {
               className={cn('flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-white/5', m.organizationId === orgId && 'text-brand')}
             >
               {m.organizationName}
-              {m.organizationId === orgId && <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-glow-sm" />}
+              {m.organizationId === orgId && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
             </button>
           ))}
           <div className="my-2 border-t border-line" />

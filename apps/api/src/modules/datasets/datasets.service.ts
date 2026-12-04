@@ -165,6 +165,40 @@ export const createClass = async (c: Ctx, datasetId: string, input: { name: stri
   return { id: cls.id, name: cls.name, color: cls.color };
 };
 
+export const createClasses = async (c: Ctx, datasetId: string, input: { classes: { name: string; color: string }[] }) => {
+  await getDatasetOrThrow(c.orgId, datasetId);
+  const names = new Set(input.classes.map((item) => item.name.toLocaleLowerCase()));
+  if (names.size !== input.classes.length) throw badRequest('Class names must be unique');
+
+  const result = await prisma.$transaction(async (tx) => {
+    let added = 0;
+    let restored = 0;
+    let alreadyPresent = 0;
+    for (const item of input.classes) {
+      const current = await tx.annotationClass.findUnique({ where: { datasetId_name: { datasetId, name: item.name } } });
+      if (!current) {
+        await tx.annotationClass.create({ data: { datasetId, ...item } });
+        added++;
+      } else if (current.deletedAt) {
+        await tx.annotationClass.update({ where: { id: current.id }, data: { color: item.color, deletedAt: null } });
+        restored++;
+      } else {
+        alreadyPresent++;
+      }
+    }
+    await audit({
+      organizationId: c.orgId,
+      actorId: c.userId,
+      action: 'classes.imported',
+      entityType: 'dataset',
+      entityId: datasetId,
+      meta: { added, restored, alreadyPresent },
+    }, tx);
+    return { added, restored, alreadyPresent };
+  });
+  return result;
+};
+
 const getClassOrThrow = async (c: Ctx, classId: string) => {
   const cls = await prisma.annotationClass.findFirst({
     where: { id: classId, deletedAt: null, dataset: { organizationId: c.orgId, deletedAt: null } },

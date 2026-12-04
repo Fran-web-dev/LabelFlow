@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      modern-web-guidance:
+        specifier: ^1.0.3
+        version: 1.0.3
 
   apps/api:
     dependencies:
@@ -2215,6 +2219,11 @@ packages:
 
   mkdirp@0.5.6:
     resolution: {integrity: sha512-FP+p8RB8OWpF3YZBCrP5gtADmtXApB5AMLn+vdyA+PyxCjrCs00mjyUozssO33cwDeT3wNGdLxJ5M//YqtHAJw==}
+    hasBin: true
+
+  modern-web-guidance@1.0.3:
+    resolution: {integrity: sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==}
+    engines: {node: '>=22.0.0', vscode: ^1.90.0}
     hasBin: true
 
   ms@2.0.0:
@@ -5233,6 +5242,8 @@ snapshots:
   mkdirp@0.5.6:
     dependencies:
       minimist: 1.2.8
+
+  modern-web-guidance@1.0.3: {}
 
   ms@2.0.0: {}
 

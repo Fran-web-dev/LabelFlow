@@ -3,7 +3,7 @@
 AI dataset management and annotation platform: **Raw Data → Dataset → Annotation → Review → Validation → Export**.
 
 Upload images and text, annotate with bounding boxes, classifications and text spans, review work, track quality, and export
-machine-readable datasets (JSON, JSONL, CSV) with immutable dataset versions.
+machine-readable datasets (JSON, JSONL, CSV) with immutable dataset versions. Approved image datasets can also be exported as YOLO or PyTorch COCO training packages.
 
 ## Stack
 
@@ -27,7 +27,7 @@ Requirements: Node ≥ 20.19, pnpm ≥ 9, Docker (or any PostgreSQL 16).
 
 ```bash
 pnpm install
-pnpm db:up                                  # PostgreSQL in Docker on :5432
+pnpm db:up                                  # PostgreSQL in Docker on :15432 (avoids the default local PostgreSQL port)
 cp apps/api/.env.example apps/api/.env      # Windows: copy apps\api\.env.example apps\api\.env
 pnpm db:migrate                             # apply migrations
 pnpm db:seed                                # demo data (wipes the dev database)
@@ -65,7 +65,21 @@ Open http://localhost:5173. API docs: http://localhost:4000/api/docs (OpenAPI JS
 - **Tasks**: `PENDING → IN_PROGRESS → SUBMITTED → APPROVED | REJECTED` (rejected tasks go back to the annotator). Editing requires a task lock (`TASK_LOCK_MINUTES`) so two people can't overwrite each other.
 - **Annotations**: bounding boxes are stored normalized (0–1) relative to the image; text spans store exact `start`/`end` character offsets.
 - **Analytics** are computed from the database. Approval rate reflects reviewer decisions, not model accuracy. Cohen's κ is reported as unavailable until items are labeled by more than one annotator.
-- **Exports** (JSON, JSONL, CSV) can be limited to approved items and selected classes, and can be generated from a dataset version.
+- **Exports** (JSON, JSONL, CSV, YOLO, PyTorch COCO) can be limited to approved items and selected classes, and can be generated from a dataset version.
+- **Training data**: YOLO and PyTorch exports include approved images, annotations, and train/validation splits. A portable TorchVision Faster R-CNN fine-tuning example is in `scripts/train-torchvision-detection.py`.
+
+### PyTorch MVP flow
+
+1. Create an image object-detection dataset, upload images, and add its classes.
+2. Create annotation tasks. Annotate each image and have a reviewer approve the results.
+3. In the dataset's **Export** tab, choose **PyTorch COCO** and download the ZIP.
+4. Extract it, install a compatible PyTorch/TorchVision build and Pillow, then run from the project root:
+
+   ```bash
+   python scripts/train-torchvision-detection.py --data path/to/extracted-dataset --epochs 5
+   ```
+
+The sample `cars` dataset has only four images. It can check the pipeline, but it is too small to produce a useful model or meaningful validation results. See the [official PyTorch installation selector](https://pytorch.org/get-started/locally/) to choose the right build for the computer's CPU or GPU.
 
 ## Production notes
 

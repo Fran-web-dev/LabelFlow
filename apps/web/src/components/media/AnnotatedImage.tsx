@@ -34,7 +34,6 @@ export const AnnotatedImage = ({
             stroke={a.color}
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
-            style={{ filter: `drop-shadow(0 0 3px ${a.color})` }}
           />
         ))}
       </svg>

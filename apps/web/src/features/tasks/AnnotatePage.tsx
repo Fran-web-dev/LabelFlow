@@ -245,7 +245,7 @@ const Workspace = ({ task, mode }: { task: TaskDetailDto; mode: 'annotate' | 're
           )}
           {kind === 'CLASSIFICATION' && (
             <div className="flex h-full flex-col gap-4">
-              <div className="min-h-0 flex-1 overflow-auto rounded-xl2 bg-black/20 p-4 shadow-glow ring-1 ring-brand/40">
+              <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-base p-4">
                 {item.text !== null ? (
                   <p className="whitespace-pre-wrap text-[17px] leading-8">{item.text}</p>
                 ) : (

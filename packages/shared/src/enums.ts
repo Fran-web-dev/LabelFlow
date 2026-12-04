@@ -30,7 +30,7 @@ export type ItemStatus = (typeof ITEM_STATUSES)[number];
 export const ANNOTATION_KINDS = ['BBOX', 'CLASSIFICATION', 'SPAN'] as const;
 export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];
 
-export const EXPORT_FORMATS = ['JSON', 'JSONL', 'CSV'] as const;
+export const EXPORT_FORMATS = ['JSON', 'JSONL', 'CSV', 'ZIP', 'YOLO', 'PYTORCH'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -44,7 +44,7 @@ export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   OBJECT_DETECTION: 'Object detection',
   IMAGE_CLASSIFICATION: 'Image classification',
   NER: 'Named entity recognition',
-  TEXT_CLASSIFICATION: 'Text classification',
+  TEXT_CLASSIFICATION: 'Intent / text classification',
   SENTIMENT: 'Sentiment classification',
 };
 

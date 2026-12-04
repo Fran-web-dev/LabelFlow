@@ -9,7 +9,7 @@ export const AppShell = () => {
   const [mobileNav, setMobileNav] = useState(false);
   return (
     <div className="flex h-full p-0 lg:p-4">
-      <div className="flex h-full w-full overflow-hidden border-line bg-base/90 lg:rounded-[22px] lg:border lg:shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+      <div className="flex h-full w-full overflow-hidden border-line bg-base lg:rounded-xl lg:border">
         <div className="hidden lg:block">
           <Sidebar />
         </div>

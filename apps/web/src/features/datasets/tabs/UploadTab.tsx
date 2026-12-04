@@ -65,7 +65,7 @@ export const UploadTab = ({ dataset }: { dataset: DatasetDto }) => {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-      <Panel title="Upload files" subtitle={dataset.dataType === 'IMAGE' ? 'JPG, JPEG, PNG or WEBP. Content is verified, not just the extension.' : 'TXT is one item. CSV ("text" column), JSON (array) and JSONL create one item per record.'}>
+      <Panel title="Upload files" subtitle={dataset.dataType === 'IMAGE' ? 'JPG, JPEG, PNG or WEBP. Content is verified, not just the extension.' : 'TXT is one item. CSV uses a text column. JSON and JSONL accept text examples or conversations with messages; each record stays together as one item.'}>
         <div
           onDragOver={(e) => (e.preventDefault(), setDrag(true))}
           onDragLeave={() => setDrag(false)}
@@ -75,13 +75,19 @@ export const UploadTab = ({ dataset }: { dataset: DatasetDto }) => {
             add(e.dataTransfer.files);
           }}
           onClick={() => input.current?.click()}
-          className={cn('flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center transition', drag ? 'border-brand bg-brand/5 shadow-glow' : 'border-line-strong hover:border-brand/50')}
+          className={cn('flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center transition', drag ? 'border-brand bg-brand/5' : 'border-line-strong hover:border-brand/50')}
         >
           <UploadCloud className="h-9 w-9 text-brand" />
           <p className="mt-3 text-sm">Drop files here or click to browse</p>
           <p className="mt-1 text-xs text-faint">{exts.join(' ')}</p>
           <input ref={input} type="file" multiple accept={ACCEPT[dataset.dataType]} className="hidden" onChange={(e) => (add(e.target.files), (e.target.value = ''))} data-testid="file-input" />
         </div>
+        {dataset.dataType === 'TEXT' && (
+          <p className="mt-3 text-xs leading-5 text-faint">
+            Conversation JSON example:{' '}
+            <code className="break-all text-muted">{'{"messages":[{"role":"user","content":"Hi"},{"role":"assistant","content":"Hello"}]}'}</code>
+          </p>
+        )}
         {files.length > 0 && (
           <div className="mt-4">
             <ul className="max-h-60 divide-y divide-line/70 overflow-y-auto">

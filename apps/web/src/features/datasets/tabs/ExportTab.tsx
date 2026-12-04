@@ -14,7 +14,8 @@ const download = async (e: ExportDto, datasetName: string) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${datasetName.replace(/[^\w-]+/g, '_')}-${e.id.slice(0, 8)}.${e.format.toLowerCase()}`;
+    const extension = e.options.trainingPackage ? 'zip' : e.format.toLowerCase();
+    a.download = `${datasetName.replace(/[^\w-]+/g, '_')}-${e.id.slice(0, 8)}.${extension}`;
     a.click();
     URL.revokeObjectURL(url);
   } catch (err) {
@@ -27,12 +28,15 @@ export const ExportTab = ({ dataset }: { dataset: DatasetDto }) => {
   const [approvedOnly, setApprovedOnly] = useState(true);
   const [classIds, setClassIds] = useState<string[]>([]);
   const [version, setVersion] = useState('');
+  const availableFormats = EXPORT_FORMATS.filter((f) => !['YOLO', 'PYTORCH'].includes(f) || (dataset.dataType === 'IMAGE' && dataset.taskType === 'OBJECT_DETECTION'));
   const versions = useVersions(dataset.id);
   const history = useExports(dataset.id);
   const run = useMutation({
     mutationFn: () =>
       api.post<ExportDto>(`/datasets/${dataset.id}/export`, {
-        format,
+        format: format === 'ZIP' || format === 'YOLO' || format === 'PYTORCH' ? 'JSON' : format,
+        trainingPackage: format === 'ZIP' || format === 'YOLO' || format === 'PYTORCH',
+        trainingFormat: format === 'YOLO' ? 'YOLO' : format === 'PYTORCH' ? 'PYTORCH' : 'LABELFLOW',
         approvedOnly,
         classIds: classIds.length ? classIds : undefined,
         version: version ? Number(version) : undefined,
@@ -50,18 +54,21 @@ export const ExportTab = ({ dataset }: { dataset: DatasetDto }) => {
         <div className="space-y-4">
           <div>
             <span className="label">Format</span>
-            <div className="flex gap-2">
-              {EXPORT_FORMATS.map((f) => (
-                <button key={f} onClick={() => setFormat(f)} className={cn('flex-1 rounded-lg border px-3 py-2 text-sm transition', format === f ? 'border-brand bg-brand/10 text-ink shadow-glow-sm' : 'border-line text-muted hover:border-line-strong')}>
-                  {f}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {availableFormats.map((f) => (
+                <button key={f} onClick={() => { setFormat(f); if (f === 'ZIP' || f === 'YOLO' || f === 'PYTORCH') setApprovedOnly(true); }} className={cn('rounded-lg border px-3 py-2 text-sm transition', format === f ? 'border-brand bg-brand/10 text-ink' : 'border-line text-muted hover:border-line-strong')}>
+                  {f === 'ZIP' ? 'LabelFlow ZIP' : f === 'YOLO' ? 'YOLO' : f === 'PYTORCH' ? 'PyTorch COCO' : f}
                 </button>
               ))}
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={approvedOnly} onChange={(e) => setApprovedOnly(e.target.checked)} className="accent-sky-400" />
-            Approved annotations only
+            <input type="checkbox" checked={approvedOnly} disabled={format === 'ZIP' || format === 'YOLO' || format === 'PYTORCH'} onChange={(e) => setApprovedOnly(e.target.checked)} className="accent-sky-400" />
+            Only approved items
           </label>
+          {format === 'ZIP' && <p className="text-xs leading-5 text-muted">Includes approved annotations, original images, class IDs, and a manifest. Bounding boxes use normalized x, y, width, height coordinates.</p>}
+          {format === 'YOLO' && <p className="text-xs leading-5 text-muted">Downloads a YOLO detection dataset with data.yaml, images and normalized box labels, split into train and validation folders. Only approved items are included.</p>}
+          {format === 'PYTORCH' && <p className="text-xs leading-5 text-muted">Downloads approved images and COCO JSON annotations split into train and validation folders, ready for a TorchVision Dataset loader.</p>}
           <Field label="Version" htmlFor="x-version">
             <Select id="x-version" value={version} onChange={(e) => setVersion(e.target.value)}>
               <option value="">Current data (live)</option>
@@ -86,7 +93,9 @@ export const ExportTab = ({ dataset }: { dataset: DatasetDto }) => {
             </div>
           </div>
           <InlineError error={run.error} />
-          <Button icon={<FileJson className="h-4 w-4" />} loading={run.isPending} onClick={() => run.mutate()}>Export {format}</Button>
+          <Button icon={<FileJson className="h-4 w-4" />} loading={run.isPending} onClick={() => run.mutate()}>
+            {format === 'YOLO' ? 'Export YOLO dataset' : format === 'PYTORCH' ? 'Export PyTorch dataset' : format === 'ZIP' ? 'Export training package' : `Export ${format}`}
+          </Button>
         </div>
       </Panel>
       <Panel title="Export history">
@@ -98,7 +107,7 @@ export const ExportTab = ({ dataset }: { dataset: DatasetDto }) => {
           <Table head={['Format', 'Scope', 'Items', 'Size', 'Created', '']}>
             {history.data.map((e) => (
               <tr key={e.id}>
-                <Td><Badge tone="brand">{e.format}</Badge></Td>
+                <Td><Badge tone="brand">{e.options.trainingPackage ? (e.options.trainingFormat === 'YOLO' ? 'YOLO ZIP' : e.options.trainingFormat === 'PYTORCH' ? 'PyTorch COCO' : 'LabelFlow ZIP') : e.format}</Badge></Td>
                 <Td className="text-xs text-muted">
                   {e.options.approvedOnly ? 'Approved' : 'All'}
                   {e.options.version ? ` · v${e.options.version}` : ' · live'}

@@ -4,8 +4,8 @@ import { cn } from '@/lib/cn';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-strong text-white hover:bg-brand shadow-[0_0_0_1px_rgba(56,189,248,0.4)] hover:shadow-glow-sm',
-  secondary: 'border border-line-strong bg-surface/70 text-ink hover:border-brand/50 hover:bg-surface',
+  primary: 'bg-brand-strong text-white hover:bg-brand',
+  secondary: 'border border-line-strong bg-surface text-ink hover:border-brand/50 hover:bg-white/[0.03]',
   ghost: 'text-muted hover:bg-white/5 hover:text-ink',
   danger: 'bg-danger/90 text-white hover:bg-danger',
   success: 'bg-success/90 text-white hover:bg-success',

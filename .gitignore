@@ -7,3 +7,5 @@ apps/web/test-results
 apps/web/playwright-report
 coverage
 .DS_Store
+.docker-db-init.env
+.postgres-data
