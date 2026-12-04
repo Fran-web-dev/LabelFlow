@@ -1,91 +1,114 @@
-# LabelFlow
+<div align="center">
+  <img src="apps/web/public/labelflow-cover.svg" alt="LabelFlow — from raw data to training-ready datasets" width="100%" />
 
-Turn raw data into training-ready datasets. LabelFlow gives teams one place to organize image and text data, annotate with bounding boxes, categories, and text spans, review labels, and track dataset quality. Keep approved work versioned and export it as JSON, JSONL, or CSV—or, for object-detection projects, as YOLO and PyTorch COCO packages. Follow a clear path from upload to reviewed, reusable data, so your team can spend less time preparing datasets and more time building machine-learning models.
+  <p><strong>Prepare better data for machine learning.</strong></p>
+  <p>Upload, label, review, and export image and text datasets with your team.</p>
 
-**Raw Data → Dataset → Annotation → Review → Validation → Export**
+  <p>
+    <a href="#getting-started">Get started</a> ·
+    <a href="#what-you-can-do">Features</a> ·
+    <a href="#training-exports">Training exports</a>
+  </p>
 
-Upload images and text, annotate with bounding boxes, classifications and text spans, review work, track quality, and export
-machine-readable datasets (JSON, JSONL, CSV) with immutable dataset versions. Approved image datasets can also be exported as YOLO or PyTorch COCO training packages.
+  <p>
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" alt="React 18" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
+    <img src="https://img.shields.io/badge/PyTorch-ready-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch exports" />
+  </p>
+</div>
 
-## Stack
+---
 
-| Layer | Tech |
-| --- | --- |
-| Web | React 18, TypeScript, Vite, Tailwind, TanStack Query, Zustand, React Hook Form, Lucide |
-| API | Node, Express, TypeScript, Zod, Swagger/OpenAPI |
-| Data | PostgreSQL 16, Prisma |
-| Storage | Local filesystem (dev) or any S3-compatible bucket |
-| Tests | Vitest, Supertest, React Testing Library, Playwright |
+LabelFlow is an open-source workspace for turning raw images and text into reviewed, versioned datasets. Organize projects, annotate examples, review labels with your team, and export data for downstream machine-learning workflows.
 
-```
-apps/api        Express API, Prisma schema, migrations, seed
-apps/web        React app
-packages/shared Zod schemas, enums, RBAC permissions, geometry helpers (used by API and web)
-```
+**Upload → Annotate → Review → Approve → Export**
 
-## Quick start
+## What you can do
 
-Requirements: Node ≥ 20.19, pnpm ≥ 9, Docker (or any PostgreSQL 16).
+- **Manage datasets** for image and text classification, object detection, and text-span labeling.
+- **Label with context** using normalized bounding boxes, categories, and exact text spans.
+- **Coordinate teams** with organization workspaces, role-based access, assigned tasks, and edit locks.
+- **Review before training** with approval workflows and dataset quality analytics.
+- **Keep releases reproducible** with immutable dataset versions and exports based on approved items.
+- **Use the data elsewhere** with JSON, JSONL, CSV, YOLO, and PyTorch COCO exports.
+
+## Getting started
+
+### Requirements
+
+- Node.js `>=20.19`
+- pnpm `>=9`
+- Docker, or PostgreSQL 16
+
+### Run locally
 
 ```bash
 pnpm install
-pnpm db:up                                  # PostgreSQL in Docker on :15432 (avoids the default local PostgreSQL port)
-cp apps/api/.env.example apps/api/.env      # Windows: copy apps\api\.env.example apps\api\.env
-pnpm db:migrate                             # apply migrations
-pnpm db:seed                                # demo data (wipes the dev database)
-pnpm dev                                    # API :4000 + web :5173
+pnpm db:up
+cp apps/api/.env.example apps/api/.env
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
 ```
 
-Open http://localhost:5173. API docs: http://localhost:4000/api/docs (OpenAPI JSON at `/api/openapi.json`).
+On Windows PowerShell, copy the environment file with:
 
-### Demo accounts (password `labelflow123`)
+```powershell
+Copy-Item apps/api/.env.example apps/api/.env
+```
 
-| Email | Role |
+Open the app at [http://localhost:5173](http://localhost:5173). The API runs on port `4000`; interactive API documentation is at [http://localhost:4000/api/docs](http://localhost:4000/api/docs).
+
+> `pnpm db:seed` resets the development database and loads sample data. Do not use it with a database that contains data you need to keep.
+
+### Sample data
+
+The seed command loads a demo workspace with sample datasets and team roles. See `apps/api/prisma/seed.ts` for local development account setup.
+
+## Training exports
+
+For object detection, export approved annotations as **YOLO** or **PyTorch COCO**. The export includes images, labels, and train/validation splits. A TorchVision Faster R-CNN example is available at [`scripts/train-torchvision-detection.py`](scripts/train-torchvision-detection.py).
+
+```bash
+python scripts/train-torchvision-detection.py --data path/to/extracted-dataset --epochs 5
+```
+
+The included `cars` sample has only four images. It demonstrates the export and training flow, but it is too small to train a useful model or evaluate model quality. Install a PyTorch build suited to your machine using the [official PyTorch selector](https://pytorch.org/get-started/locally/).
+
+## How the project is organized
+
+| Path | Contents |
 | --- | --- |
-| admin@labelflow.dev | Admin |
-| pm@labelflow.dev | Project manager |
-| annotator@labelflow.dev | Annotator |
-| reviewer@labelflow.dev | Reviewer |
+| `apps/web` | React application |
+| `apps/api` | Express API, Prisma schema, migrations, and seed data |
+| `packages/shared` | Shared validation schemas, permissions, enums, and geometry helpers |
+| `scripts` | Training and data utilities |
 
-## Scripts
+### Stack
 
-| Command | What it does |
+React 18, TypeScript, Vite, Tailwind, TanStack Query, Zustand, Express, Zod, PostgreSQL, and Prisma.
+
+## Security and data isolation
+
+Every API request is authenticated and scoped to a selected organization. The API verifies active membership and applies organization filters to tenant data. Roles (`ADMIN`, `PROJECT_MANAGER`, `ANNOTATOR`, and `REVIEWER`) determine which actions each member can perform.
+
+## Useful commands
+
+| Command | Purpose |
 | --- | --- |
-| `pnpm dev` | API and web in watch mode |
-| `pnpm build` | Production build of all packages |
-| `pnpm typecheck` / `pnpm lint` | Strict TypeScript checks |
-| `pnpm test` | Shared, API (needs `TEST_DATABASE_URL`) and web unit tests |
-| `pnpm test:e2e` | Playwright against a running API + freshly seeded DB (`pnpm db:reset`) |
-| `pnpm db:reset` | Drop, migrate and reseed the dev database |
-
-## Core concepts
-
-- **Organizations** isolate all data. The client sends `X-Organization-Id`; the API always verifies membership and filters every query by `organizationId`.
-- **Roles**: `ADMIN`, `PROJECT_MANAGER`, `ANNOTATOR`, `REVIEWER`. Permissions live in `packages/shared/src/permissions.ts` and are enforced by the API; the UI only hides what the API would reject.
-- **Auth**: short-lived JWT access tokens plus rotating refresh tokens in an httpOnly cookie (`lf_refresh`). Refresh tokens are stored hashed; reusing a rotated token revokes the whole family.
-- **Uploads**: JPG, PNG, WEBP, TXT, CSV, JSON, JSONL. Content is validated by file signature and parsing, not just extension. Size limit `MAX_UPLOAD_MB`.
-- **Tasks**: `PENDING → IN_PROGRESS → SUBMITTED → APPROVED | REJECTED` (rejected tasks go back to the annotator). Editing requires a task lock (`TASK_LOCK_MINUTES`) so two people can't overwrite each other.
-- **Annotations**: bounding boxes are stored normalized (0–1) relative to the image; text spans store exact `start`/`end` character offsets.
-- **Analytics** are computed from the database. Approval rate reflects reviewer decisions, not model accuracy. Cohen's κ is reported as unavailable until items are labeled by more than one annotator.
-- **Exports** (JSON, JSONL, CSV, YOLO, PyTorch COCO) can be limited to approved items and selected classes, and can be generated from a dataset version.
-- **Training data**: YOLO and PyTorch exports include approved images, annotations, and train/validation splits. A portable TorchVision Faster R-CNN fine-tuning example is in `scripts/train-torchvision-detection.py`.
-
-### PyTorch MVP flow
-
-1. Create an image object-detection dataset, upload images, and add its classes.
-2. Create annotation tasks. Annotate each image and have a reviewer approve the results.
-3. In the dataset's **Export** tab, choose **PyTorch COCO** and download the ZIP.
-4. Extract it, install a compatible PyTorch/TorchVision build and Pillow, then run from the project root:
-
-   ```bash
-   python scripts/train-torchvision-detection.py --data path/to/extracted-dataset --epochs 5
-   ```
-
-The sample `cars` dataset has only four images. It can check the pipeline, but it is too small to produce a useful model or meaningful validation results. See the [official PyTorch installation selector](https://pytorch.org/get-started/locally/) to choose the right build for the computer's CPU or GPU.
+| `pnpm dev` | Run the API and web app in watch mode |
+| `pnpm build` | Build all workspace packages |
+| `pnpm typecheck` | Run TypeScript checks |
+| `pnpm test` | Run unit and API tests |
+| `pnpm test:e2e` | Run Playwright end-to-end tests |
+| `pnpm db:reset` | Recreate and reseed the development database |
 
 ## Production notes
 
-- Set strong `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`, `NODE_ENV=production`, and `CORS_ORIGINS`/`APP_URL` to your web origin.
-- Use `STORAGE_DRIVER=s3` with the `S3_*` variables for durable file storage.
-- Run `pnpm db:deploy` (not `db:migrate`) during deploys.
-- Serve `apps/web/dist` from a CDN or static host and proxy `/api` to the API.
+- Set strong `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values.
+- Set `NODE_ENV=production`, `APP_URL`, and `CORS_ORIGINS` for your deployment.
+- Configure `STORAGE_DRIVER=s3` and the `S3_*` variables for durable object storage.
+- Apply production migrations with `pnpm db:deploy`.
+- Serve `apps/web/dist` from your web host and route `/api` requests to the API service.
+
